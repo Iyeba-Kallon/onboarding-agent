@@ -1,9 +1,15 @@
 import { neon } from '@neondatabase/serverless';
 
-// Connect to dab
-export const sql = neon(process.env.DATABASE_URL!);
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL is not set');
+}
 
-// Save a message to the db
+// Remove any quotes or extra formatting
+const cleanUrl = process.env.DATABASE_URL.replace(/^['"]|['"]$/g, '');
+
+export const sql = neon(cleanUrl);
+
+// Save a message to the database
 export async function saveMessage(
   sessionId: string,
   role: 'user' | 'assistant',
@@ -29,7 +35,7 @@ export async function getMessages(sessionId: string) {
 // Save user profile after onboarding
 export async function saveProfile(sessionId: string, data: {
   name: string;
-  interests: string[];  
+  interests: string[];
   goals: string;
 }) {
   await sql`
